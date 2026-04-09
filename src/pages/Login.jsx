@@ -1,6 +1,7 @@
 import "./Login.css";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { generateToken } from "../services/authservices";
 
 function Login() {
 
@@ -9,19 +10,38 @@ function Login() {
 
   const navigate = useNavigate();
 
-  const handleLogin = () => {
+  const handleLogin = async () => {
 
-    if (username === "admin" && password === "1234") {
+    try {
 
-      // save login session
+      // simple login validation (optional)
+      if (!username || !password) {
+
+        alert("Please enter username & password");
+
+        return;
+
+      }
+
+      // call token API from service file
+      const tokenResponse = await generateToken();
+
+      console.log("Token Response:", tokenResponse);
+
+      // store token
+      localStorage.setItem("token", tokenResponse.token);
+
+      // store username
       localStorage.setItem("user", username);
 
       // redirect dashboard
       navigate("/dashboard");
 
-    } else {
+    } catch (error) {
 
-      alert("Invalid Login ❌");
+      console.error("Token API Error:", error);
+
+      alert("Token generation failed ❌");
 
     }
 
@@ -56,6 +76,7 @@ function Login() {
     </div>
 
   );
+
 }
 
 export default Login;
